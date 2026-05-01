@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CronoTreino Pro 3</title>
+
+<style>
+:root{
+--bg:#020617;
+--card:#0f172a;
+--primary:#facc15;
+--text:#fff;
+}
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:var(--bg);
+color:var(--text);
+text-align:center;
+}
+
+/* HEADER */
+.header{
+display:flex;
+justify-content:space-between;
+padding:10px;
+background:#000;
+font-size:13px;
+}
+#modo{color:var(--primary);font-weight:bold;}
+
+/* TIMER */
+.timer{
+font-size:120px;
+font-weight:900;
+margin:10px 0;
+background:linear-gradient(90deg,#22c55e,#4ade80);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+.descanso .timer{
+background:linear-gradient(90deg,#3b82f6,#60a5fa);
+-webkit-background-clip:text;
+}
+
+/* STATUS */
+#status{font-size:16px;}
+#progressoSerie{font-size:14px;opacity:0.7;}
+
+/* RESUMO */
+.resumo{
+display:flex;
+gap:6px;
+margin:8px;
+}
+.resumo div{
+flex:1;
+background:var(--card);
+padding:8px;
+border-radius:10px;
+}
+
+/* BARRA */
+.barra{
+height:6px;
+background:#111;
+margin:8px;
+border-radius:10px;
+overflow:hidden;
+}
+#barra{
+height:100%;
+width:0%;
+background:var(--primary);
+}
+
+/* CONFIG */
+.config{
+background:var(--card);
+margin:8px;
+padding:10px;
+border-radius:12px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:6px;
+}
+
+.card{
+background:#000;
+padding:8px;
+border-radius:10px;
+font-size:12px;
+}
+
+input{
+width:65px;
+padding:6px;
+border:none;
+border-radius:8px;
+text-align:center;
+font-size:16px;
+font-weight:bold;
+background:#111;
+color:var(--primary);
+}
+
+/* 🔥 SÉRIES */
+#pesosContainer{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(90px,1fr));
+gap:8px;
+margin-top:10px;
+}
+
+.serie{
+background:linear-gradient(145deg,#020617,#000);
+padding:10px;
+border-radius:12px;
+border:1px solid #1f2937;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:5px;
+}
+
+.ativa{
+background:linear-gradient(145deg,#facc15,#eab308);
+color:#000;
+transform:scale(1.05);
+box-shadow:0 0 12px rgba(250,204,21,0.4);
+}
+
+.serie span{
+font-size:13px;
+opacity:0.7;
+}
+
+.serie input{
+font-size:20px;
+font-weight:900;
+}
+
+/* 📊 BARRA INTELIGENTE */
+.barra-peso{
+height:8px;
+width:100%;
+background:#111;
+border-radius:6px;
+overflow:hidden;
+}
+
+.progresso{
+height:100%;
+transition:0.3s;
+}
+
+.leve{background:#3b82f6;}
+.medio{background:#facc15;}
+.pesado{background:#ef4444;}
+
+/* BOTÕES */
+.controls{
+position:fixed;
+bottom:0;
+width:100%;
+display:flex;
+justify-content:space-around;
+background:#000;
+padding:10px 0;
+}
+
+button{
+border:none;
+padding:14px;
+border-radius:12px;
+font-weight:bold;
+width:22%;
+font-size:16px;
+}
+
+.start{background:#22c55e;}
+.pause{background:#eab308;}
+.reset{background:#ef4444;}
+.next{background:#3b82f6;}
+
+/* 💥 EXPLOSÃO */
+.explosao{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:120px;
+animation:boom 0.6s ease-out forwards;
+}
+@keyframes boom{
+0%{transform:translate(-50%,-50%) scale(0.5);opacity:1;}
+100%{transform:translate(-50%,-50%) scale(2.5);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<div id="relogio"></div>
+<div id="modo">TREINO</div>
+</div>
+
+<div class="timer" id="timer">00:00</div>
+
+<div id="status">Pronto</div>
+<div id="progressoSerie">Séries 0/0</div>
+
+<div class="resumo">
+<div>⏱ <span id="tempoTotal">0s</span></div>
+<div>📊 <span id="estimado">0s</span></div>
+<div>🏋️ <span id="volume">0kg</span></div>
+</div>
+
+<div class="barra"><div id="barra"></div></div>
+
+<div class="config">
+
+<div class="grid">
+<div class="card">Treino<br><input id="treinoTempo" type="number" value="30"></div>
+<div class="card">Descanso<br><input id="descansoTempo" type="number" value="15"></div>
+<div class="card">Séries<br>
+<button onclick="alterarSerie(-1)">-</button>
+<input id="series" type="number" value="3">
+<button onclick="alterarSerie(1)">+</button>
+</div>
+</div>
+
+<div class="card" style="margin-top:10px;">
+<b>📊 Carga por série (kg)</b>
+<div id="pesosContainer"></div>
+</div>
+
+</div>
+
+<div class="controls">
+<button class="start" onclick="start()">▶</button>
+<button class="pause" onclick="pause()">⏸</button>
+<button class="reset" onclick="reset()">⟲</button>
+<button class="next" onclick="next()">⏭</button>
+</div>
+
+<script>
+
+let tempo=0,rodando=false,intervalo=null;
+let modo="treino",total=0;
+let serieAtual=0,ultimaSerie=0;
+
+setInterval(()=>relogio.innerText=new Date().toLocaleTimeString(),1000);
+
+function formatar(t){
+let m=Math.floor(t/60),s=t%60;
+return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+
+/* 🔊 BIP */
+function beep(){
+let ctx=new(window.AudioContext||window.webkitAudioContext)();
+let o=ctx.createOscillator();
+o.connect(ctx.destination);
+o.start();
+o.stop(ctx.currentTime+0.1);
+}
+
+/* 🔔 GONGO FINAL */
+function gongo(){
+let ctx=new(window.AudioContext||window.webkitAudioContext)();
+let o=ctx.createOscillator();
+let g=ctx.createGain();
+
+o.frequency.setValueAtTime(180,ctx.currentTime);
+o.frequency.exponentialRampToValueAtTime(80,ctx.currentTime+1.2);
+
+g.gain.setValueAtTime(1,ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.2);
+
+o.connect(g);
+g.connect(ctx.destination);
+
+o.start();
+o.stop(ctx.currentTime+1.2);
+}
+
+/* 💥 EXPLOSÃO */
+function explosao(){
+let e=document.createElement("div");
+e.className="explosao";
+e.innerText="💥";
+document.body.appendChild(e);
+setTimeout(()=>e.remove(),600);
+}
+
+/* PESOS */
+function atualizarPesos(force=false){
+let s=+series.value||0;
+if(!force && s===ultimaSerie)return;
+ultimaSerie=s;
+
+let antigos=[...document.querySelectorAll('.peso')].map(i=>+i.value||0);
+pesosContainer.innerHTML="";
+
+let max=Math.max(...antigos,1);
+
+for(let i=0;i<s;i++){
+let peso=antigos[i]||0;
+let perc=(peso/max)*100;
+
+let classe="leve";
+if(perc>70) classe="pesado";
+else if(perc>40) classe="medio";
+
+let d=document.createElement("div");
+d.className="serie"+(i===serieAtual?" ativa":"");
+
+d.innerHTML=`
+<span>S${i+1}</span>
+<input class="peso" type="number" value="${peso}" oninput="atualizarPesos(true)">
+<div class="barra-peso">
+<div class="progresso ${classe}" style="width:${perc}%"></div>
+</div>
+`;
+
+pesosContainer.appendChild(d);
+}
+
+atualizarVolume();
+}
+
+setInterval(atualizarPesos,400);
+
+function atualizarVolume(){
+let soma=0;
+document.querySelectorAll('.peso').forEach(i=>soma+=+i.value||0);
+volume.innerText=soma+"kg";
+}
+
+/* START */
+function start(){
+if(rodando)return;
+rodando=true;
+
+if(tempo===0)
+tempo=modo==="treino"?+treinoTempo.value:+descansoTempo.value;
+
+intervalo=setInterval(()=>{
+
+tempo--; total++;
+
+timer.innerText=formatar(tempo);
+tempoTotal.innerText=total+"s";
+progressoSerie.innerText="Séries "+(serieAtual+1)+"/"+series.value;
+
+if(tempo<=3 && tempo>0) beep();
+
+if(tempo===0){
+beep();
+explosao();
+
+if(modo==="treino"){
+modo="descanso";
+tempo=+descansoTempo.value;
+document.body.classList.add("descanso");
+}else{
+modo="treino";
+tempo=+treinoTempo.value;
+serieAtual++;
+
+document.body.classList.remove("descanso");
+
+if(serieAtual>=series.value){
+status.innerText="Finalizado 💪";
+gongo();
+pause();
+return;
+}
+}
+
+atualizarPesos(true);
+}
+
+},1000);
+}
+
+function pause(){rodando=false;clearInterval(intervalo);}
+
+function reset(){
+pause();
+tempo=0;total=0;modo="treino";serieAtual=0;ultimaSerie=0;
+timer.innerText="00:00";
+tempoTotal.innerText="0s";
+status.innerText="Pronto";
+atualizarPesos(true);
+}
+
+function next(){tempo=0;modo="treino";}
+
+</script>
+
+</body>
+</html>
